@@ -4,10 +4,33 @@ import 'package:provider/provider.dart';
 import '../providers/task_provider.dart';
 import 'task_form_screen.dart';
 
-class TaskDetailScreen extends StatelessWidget {
+class TaskDetailScreen extends StatefulWidget {
   final int taskId;
 
   const TaskDetailScreen({super.key, required this.taskId});
+
+  @override
+  State<TaskDetailScreen> createState() => _TaskDetailScreenState();
+}
+
+class _TaskDetailScreenState extends State<TaskDetailScreen> {
+  bool _isFetching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // If the task is not in the list, read it from the API (GET one).
+    if (context.read<TaskProvider>().getTaskById(widget.taskId) == null) {
+      _isFetching = true;
+      context
+          .read<TaskProvider>()
+          .fetchTask(widget.taskId)
+          .catchError((_) => null)
+          .whenComplete(() {
+        if (mounted) setState(() => _isFetching = false);
+      });
+    }
+  }
 
   Future<void> _confirmDelete(BuildContext context, int id) async {
     final confirmed = await showDialog<bool>(
@@ -49,12 +72,16 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final task = context.watch<TaskProvider>().getTaskById(taskId);
+    final task = context.watch<TaskProvider>().getTaskById(widget.taskId);
 
     if (task == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('تفاصيل المهمة')),
-        body: const Center(child: Text('المهمة غير موجودة')),
+        body: Center(
+          child: _isFetching
+              ? const CircularProgressIndicator()
+              : const Text('المهمة غير موجودة'),
+        ),
       );
     }
 
