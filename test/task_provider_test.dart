@@ -22,31 +22,38 @@ void main() {
       expect(provider.errorMessage, isNull);
     });
 
-    test('Read: loadTasks sets an error message when the request fails',
-        () async {
-      final provider = TaskProvider(apiService: FakeApiService(shouldFail: true));
+    test(
+      'Read: loadTasks sets an error message when the request fails',
+      () async {
+        final provider = TaskProvider(
+          apiService: FakeApiService(shouldFail: true),
+        );
 
-      await provider.loadTasks();
+        await provider.loadTasks();
 
-      expect(provider.errorMessage, isNotNull);
-      expect(provider.tasks, isEmpty);
-    });
+        expect(provider.errorMessage, isNotNull);
+        expect(provider.tasks, isEmpty);
+      },
+    );
 
-    test('Read: fetchTask returns a task from the list without a request',
-        () async {
-      final api = FakeApiService(tasks: [Task(id: 1, title: 'A')]);
-      final provider = TaskProvider(apiService: api);
-      await provider.loadTasks();
+    test(
+      'Read: fetchTask returns a task from the list without a request',
+      () async {
+        final api = FakeApiService(tasks: [Task(id: 1, title: 'A')]);
+        final provider = TaskProvider(apiService: api);
+        await provider.loadTasks();
 
-      final task = await provider.fetchTask(1);
+        final task = await provider.fetchTask(1);
 
-      expect(task?.title, 'A');
-    });
+        expect(task?.title, 'A');
+      },
+    );
 
     test('Create: addTask adds the task at the top and notifies', () async {
       final api = FakeApiService(tasks: [Task(id: 1, title: 'Old')]);
       final provider = TaskProvider(apiService: api);
       await provider.loadTasks();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       var notified = 0;
       provider.addListener(() => notified++);
 
@@ -90,8 +97,7 @@ void main() {
       expect(provider.getTaskById(1)?.title, 'Changed');
     });
 
-    test('Update: a new local task is changed without a PUT request',
-        () async {
+    test('Update: a new local task is changed without a PUT request', () async {
       final api = FakeApiService();
       final provider = TaskProvider(apiService: api);
       await provider.addTask('Mine', false);
@@ -114,13 +120,17 @@ void main() {
       expect(provider.tasks, isEmpty);
     });
 
-    test('When the API fails, addTask throws and the list is not changed',
-        () async {
-      final provider = TaskProvider(apiService: FakeApiService(shouldFail: true));
+    test(
+      'When the API fails, addTask throws and the list is not changed',
+      () async {
+        final provider = TaskProvider(
+          apiService: FakeApiService(shouldFail: true),
+        );
 
-      await expectLater(provider.addTask('X', false), throwsException);
-      expect(provider.tasks, isEmpty);
-    });
+        await expectLater(provider.addTask('X', false), throwsException);
+        expect(provider.tasks, isEmpty);
+      },
+    );
   });
 
   group('Theme setting (shared_preferences)', () {
@@ -144,5 +154,4 @@ void main() {
       expect(provider.isDarkMode, false);
     });
   });
-
 }
